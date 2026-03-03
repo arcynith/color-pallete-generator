@@ -1,0 +1,406 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Kroma — Generator Palet Warna</title>
+    <meta
+      name="description"
+      content="Generator palet warna minimalis untuk desainer."
+    />
+
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+
+    <!-- Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <style>
+      /* 
+      PROJECT #6 - COLOR PALETTE GENERATOR
+      THEME: Minimalist / Kroma
+    */
+
+      :root {
+        --bg-color: #111111;
+        --text-main: #ffffff;
+        --text-muted: #888888;
+        --radius-sm: 8px;
+      }
+
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+        font-family: "Inter", sans-serif;
+      }
+
+      body {
+        background-color: var(--bg-color);
+        color: var(--text-main);
+        display: flex;
+        flex-direction: column;
+        height: 100vh;
+        overflow: hidden;
+        -webkit-font-smoothing: antialiased;
+      }
+
+      /* Header */
+      header {
+        padding: 20px 32px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        z-index: 10;
+        background: var(--bg-color);
+        border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+      }
+
+      .logo {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        font-size: 20px;
+        font-weight: 700;
+        letter-spacing: -0.5px;
+      }
+
+      .controls {
+        display: flex;
+        gap: 16px;
+        align-items: center;
+      }
+
+      .hint {
+        color: var(--text-muted);
+        font-size: 14px;
+        display: none;
+      }
+
+      @media (min-width: 768px) {
+        .hint {
+          display: block;
+        }
+      }
+
+      .btn {
+        background: white;
+        color: black;
+        border: none;
+        padding: 10px 20px;
+        border-radius: 99px;
+        font-weight: 600;
+        font-size: 14px;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        transition:
+          transform 0.1s,
+          opacity 0.2s;
+      }
+
+      .btn:hover {
+        opacity: 0.9;
+      }
+
+      .btn:active {
+        transform: scale(0.96);
+      }
+
+      /* Palette Container */
+      .palette {
+        display: flex;
+        flex-direction: column;
+        flex: 1;
+        width: 100%;
+      }
+
+      @media (min-width: 768px) {
+        .palette {
+          flex-direction: row;
+        }
+      }
+
+      /* Color Column */
+      .color-column {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        position: relative;
+        transition: background-color 0.4s ease;
+        /* Default fallback */
+        background-color: #333;
+      }
+
+      /* Hover effect for text inside column */
+      .color-info {
+        opacity: 0.8;
+        transition:
+          opacity 0.2s,
+          transform 0.2s;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 16px;
+      }
+
+      .color-column:hover .color-info {
+        opacity: 1;
+        transform: scale(1.05);
+      }
+
+      .hex-code {
+        font-size: 28px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        cursor: pointer;
+        padding: 8px 16px;
+        border-radius: var(--radius-sm);
+        transition: background 0.2s;
+        user-select: none;
+      }
+
+      .hex-code:hover {
+        background: rgba(0, 0, 0, 0.1);
+      }
+
+      .actions {
+        display: flex;
+        gap: 16px;
+      }
+
+      .action-btn {
+        background: transparent;
+        border: none;
+        cursor: pointer;
+        padding: 8px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition:
+          background 0.2s,
+          transform 0.2s;
+        color: inherit; /* will inherit from JS calculation based on bg luminance */
+      }
+
+      .action-btn:hover {
+        background: rgba(0, 0, 0, 0.1);
+        transform: scale(1.1);
+      }
+
+      /* Toast Notification */
+      .toast {
+        position: fixed;
+        bottom: -120px;
+        left: 50%;
+        transform: translateX(-50%);
+        background: white;
+        color: black;
+        padding: 12px 24px;
+        border-radius: 99px;
+        font-weight: 600;
+        font-size: 14px;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+        transition: bottom 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        z-index: 100;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+
+      .toast.show {
+        bottom: 40px;
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="logo">
+        <i data-lucide="palette"></i>
+        <span>Kroma</span>
+      </div>
+      <div class="controls">
+        <span class="hint">Tekan Spasi untuk palet baru</span>
+        <button class="btn" id="generateBtn">
+          <i data-lucide="refresh-cw" style="width: 16px; height: 16px"></i>
+          Generate
+        </button>
+      </div>
+    </header>
+
+    <div class="palette" id="palette">
+      <!-- 5 Columns injected via JS -->
+    </div>
+
+    <div class="toast" id="toast">
+      <i
+        data-lucide="check"
+        style="width: 18px; height: 18px; color: #10b981"
+      ></i>
+      <span id="toastText">Warna disalin!</span>
+    </div>
+
+    <script>
+      (function () {
+        // Configuration
+        const COLUMNS_COUNT = 5;
+        const paletteContainer = document.getElementById("palette");
+        const generateBtn = document.getElementById("generateBtn");
+        const toast = document.getElementById("toast");
+        const toastText = document.getElementById("toastText");
+
+        // State
+        let colors = []; // Array of objects: { hex: string, locked: boolean }
+
+        // Initialization
+        function init() {
+          for (let i = 0; i < COLUMNS_COUNT; i++) {
+            colors.push({ hex: chromaRandomHex(), locked: false });
+            createColumn(i);
+          }
+          renderColors();
+          lucide.createIcons();
+        }
+
+        // Generate random hex color
+        function chromaRandomHex() {
+          const letters = "0123456789ABCDEF";
+          let color = "#";
+          for (let i = 0; i < 6; i++) {
+            color += letters[Math.floor(Math.random() * 16)];
+          }
+          return color;
+        }
+
+        // Calculate luminance to decide text color (black or white)
+        // Standard relative luminance calculation
+        function getContrastColor(hex) {
+          // Remove hash if exists
+          hex = hex.replace("#", "");
+
+          const r = parseInt(hex.substr(0, 2), 16);
+          const g = parseInt(hex.substr(2, 2), 16);
+          const b = parseInt(hex.substr(4, 2), 16);
+
+          // Calculate relative luminance formula
+          const luminance = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
+
+          return luminance > 0.5 ? "#111111" : "#FFFFFF";
+        }
+
+        // Create column DOM elements
+        function createColumn(index) {
+          const col = document.createElement("div");
+          col.className = "color-column";
+          col.id = `col-${index}`;
+
+          col.innerHTML = `
+          <div class="color-info" id="info-${index}">
+            <div class="hex-code" id="hex-${index}" onclick="copyColor(${index})">#000000</div>
+            <div class="actions">
+              <button class="action-btn" onclick="copyColor(${index})" title="Salin Warna">
+                <i data-lucide="copy" style="width: 24px; height: 24px;"></i>
+              </button>
+              <button class="action-btn" id="lock-btn-${index}" onclick="toggleLock(${index})" title="Kunci Warna">
+                <i data-lucide="unlock" style="width: 24px; height: 24px;" id="lock-icon-${index}"></i>
+              </button>
+            </div>
+          </div>
+        `;
+          paletteContainer.appendChild(col);
+        }
+
+        // Update DOM with current state
+        window.renderColors = function () {
+          colors.forEach((colorObj, index) => {
+            const col = document.getElementById(`col-${index}`);
+            const hexText = document.getElementById(`hex-${index}`);
+            const infoContainer = document.getElementById(`info-${index}`);
+            const lockIconWrap = document.getElementById(`lock-btn-${index}`);
+
+            // Set Background
+            col.style.backgroundColor = colorObj.hex;
+            hexText.textContent = colorObj.hex;
+
+            // Set Contrast Color
+            const contrastColor = getContrastColor(colorObj.hex);
+            infoContainer.style.color = contrastColor;
+
+            // Note: for hover states on elements inside the column,
+            // we are using rgba(0,0,0,0.1) which works ok on most backgrounds.
+            // For very dark backgrounds, rgba(255,255,255,0.1) would be better,
+            // but we'll stick to a simple opacity rule for now.
+
+            // Update Lock Icon
+            const iconName = colorObj.locked ? "lock" : "unlock";
+            // Re-render the specific icon
+            lockIconWrap.innerHTML = `<i data-lucide="${iconName}" style="width: 24px; height: 24px;"></i>`;
+          });
+
+          // Re-process lucide icons for the injected locker icons
+          lucide.createIcons();
+        };
+
+        // Actions
+        window.generatePalette = function (e) {
+          if (e) e.preventDefault();
+
+          // Add subtle transition
+          colors.forEach((c, i) => {
+            if (!c.locked) {
+              c.hex = chromaRandomHex();
+            }
+          });
+          renderColors();
+        };
+
+        window.toggleLock = function (index) {
+          colors[index].locked = !colors[index].locked;
+          renderColors();
+        };
+
+        let toastTimeout;
+        window.copyColor = function (index) {
+          const hex = colors[index].hex;
+          navigator.clipboard.writeText(hex).then(() => {
+            showToast(`Warna <b>${hex}</b> disalin!`);
+          });
+        };
+
+        function showToast(msg) {
+          toastText.innerHTML = msg;
+          toast.classList.add("show");
+
+          clearTimeout(toastTimeout);
+          toastTimeout = setTimeout(() => {
+            toast.classList.remove("show");
+          }, 3000);
+        }
+
+        // Global Event Listeners
+        generateBtn.addEventListener("click", generatePalette);
+
+        document.addEventListener("keydown", (e) => {
+          // Generate on Spacebar, but prevent if typing in an input (not applicable here, but good practice)
+          if (e.code === "Space") {
+            e.preventDefault(); // Prevents page scroll
+            generatePalette();
+          }
+        });
+
+        // Start
+        init();
+      })();
+    </script>
+  </body>
+</html>
